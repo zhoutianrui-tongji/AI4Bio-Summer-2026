@@ -1,0 +1,2 @@
+n_units,mean_gain,median_gain,min_gain,max_gain,positive_support,nonnegative_support,min_cell_mean_gain,positive_block_mean_support,two_way_bootstrap_p05,two_way_bootstrap_p50,two_way_bootstrap_p95
+15,0.004219255553354369,0.004016169733372377,0.0003098790261460427,0.00789751794348853,1.0,1.0,0.003213711067929359,1.0,0.002853880353056859,0.004219255553354369,0.0055552411471987235
