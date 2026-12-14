@@ -12,15 +12,34 @@
 | PC-3 | 0.41940 | 0.42292 | +0.00352 |
 | SK-N-SH | 0.45346 | 0.45824 | +0.00477 |
 
-[逐细胞验证结果](results/v15_3_full_validation.csv) 是 CTCF 单项成绩。这里的比较使用课程验证集，不能据此推算隐藏测试集总分或名次。
+[逐细胞结果](results/v15_3_full_validation.csv)只统计验证集上的 CTCF。下文的 MCC 变化都相对于各次实验所用的基线。
 
-## 实验是怎样推进的
+## 为什么换了对照模型
 
-1. [V14](genomics_challenge_v14_loco_threshold_refinement_3090.ipynb) 在每次留出一种细胞的条件下，检查 H3K27ac、H3K4me3 和 H3K36me3 的分类阈值。
-2. [V15.1](genomics_challenge_v15_1_ctcf_cell_marginal_motif_caduceus_fusion_3090.ipynb) 将 CTCF 基序特征与 Caduceus 预测结合，考察基序能提供多少额外信息。
-3. [V15.2](genomics_challenge_v15_2_ctcf_champion_matched_selective_residual_audit_3090.ipynb) 把修正应用到 V10.1。交叉验证中只有 2/3 的结果改善，最差一组 MCC 下降 0.00326，[这一轮没有通过筛选](results/v15_2_decision.csv)。
-4. [V15.3](genomics_challenge_v15_3_ctcf_double_holdout_confirmatory_audit_3090.ipynb) 固定权重 0.30，只允许移除阳性，最多改动 0.1% 的位置。将每条染色体上的窗口按位置分成五段，再与三种验证细胞交叉分组。[15 组](results/v15_3_double_holdout_units.csv)的 MCC 平均提高 0.00422，最小提高 0.00031。[汇总表](results/v15_3_double_holdout_summary.csv) 反映同一验证集内的稳定性。参数选择也用过这批数据，15 组不能当作 15 次独立外部验证。
-5. [V16](genomics_challenge_v16_rest_max_lowrisk_opportunity_screen_3090.ipynb) 检查 REST 和 MAX。REST 的提升在重采样时不稳定，MAX 选出的权重为零，[两项都保留原预测](results/v16_rest_max_decision.csv)。
+[V15.1](genomics_challenge_v15_1_ctcf_cell_marginal_motif_caduceus_fusion_3090.ipynb) 里，我用相同的随机种子训练了两套模型。CadOnly 用 Caduceus 表征和手工特征，Fusion 还从原始 DNA 序列里学习基序。我用两者的预测之差来修正 CTCF 分数。
+
+[两次比较](results/v15_ctcf_decision.csv)给出了相反的结果。
+
+| 比较方式 | 参照模型 | MCC 平均变化 |
+| --- | --- | ---: |
+| 在 8 种训练细胞中轮流留出一种，交叉选择修正权重和阈值 | CadOnly | +0.04105 |
+| 把选出的权重 0.8 用到 3 种验证细胞上 | V10.1 | −0.03001 |
+
+两次比较既换了细胞，也换了参照模型。要决定是否修改提交文件，我得直接和 V10.1 比。
+
+## 从重新选参数到固定参数
+
+[V15.2](genomics_challenge_v15_2_ctcf_champion_matched_selective_residual_audit_3090.ipynb) 每次用两种验证细胞选参数，在第三种细胞上评估。三次里有两次提升，另一次 MCC 下降了 0.00326。[这一轮保留了原预测](results/v15_2_decision.csv)。
+
+用全部三种验证细胞一起选参数时，得到的方案是把权重降到 0.30，只将阳性改为阴性，改动上限为全部位置的 0.1%。[V15.3](genomics_challenge_v15_3_ctcf_double_holdout_confirmatory_audit_3090.ipynb) 固定了这组参数，检查改进是否集中在个别细胞或基因组区段。
+
+我把每条染色体上的窗口按位置分成五段，再按段号和细胞类型分成 [15 组](results/v15_3_double_holdout_units.csv)。各组 MCC 都有提高，[平均提高 0.00422，最小提高 0.00031](results/v15_3_double_holdout_summary.csv)。选参数和分组检查用的是同一批验证数据，因此这 15 组反映的是验证集内部的差异。
+
+## 其他信号沿用了哪些预测
+
+[V14](genomics_challenge_v14_loco_threshold_refinement_3090.ipynb) 试过调整 H3K27ac、H3K4me3 和 H3K36me3 的分类阈值。轮流留出一种训练细胞时，[三项的平均 MCC 都下降了](results/v14_signal_decisions.csv)。
+
+[V16](genomics_challenge_v16_rest_max_lowrisk_opportunity_screen_3090.ipynb) 里，REST 的提升在重采样时不稳定，MAX 选出的混合权重为零。[两项都沿用原预测](results/v16_rest_max_decision.csv)。
 
 ## 文件核验
 
